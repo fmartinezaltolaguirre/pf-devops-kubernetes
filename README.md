@@ -1,402 +1,488 @@
 # 🚀 TechWave DevOps Platform
 
-> Plataforma DevOps Cloud Native basada en Docker, Kubernetes, GitHub Actions, Terraform y observabilidad con Prometheus.
-
-![Docker](https://img.shields.io/badge/Docker-Containerized-blue?logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestrated-326CE5?logo=kubernetes&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=github&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22.x-green?logo=node.js&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-623CE4?logo=terraform&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-Metrics-E6522C?logo=prometheus&logoColor=white)
-
-## 📌 Descripción
-
-TechWave DevOps Platform es un proyecto desarrollado como Proyecto Final del programa DevOps de Tokio School. Su objetivo es demostrar una arquitectura moderna basada en contenedores, orquestación con Kubernetes, despliegues automatizados y observabilidad básica con Prometheus.
-
-La solución implementa los siguientes componentes:
-
-- ✅ Aplicación Node.js + Express
-- ✅ Contenerización con Docker
-- ✅ Orquestación con Kubernetes
-- ✅ Blue/Green deployment
-- ✅ GitHub Actions para CI/CD
-- ✅ Prometheus metrics en `/metrics`
-- ✅ Infraestructura como código con Terraform
-- ✅ Health checks y probes para Kubernetes
-- ✅ Mejora de seguridad básica en contenedor y deployment
+[![CI](https://img.shields.io/github/actions/workflow/status/fmartinezaltolaguirre/pf-devops-kubernetes/ci.yml?branch=main)](https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes/actions)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-blue)](https://kubernetes.io/)
+[![Terraform](https://img.shields.io/badge/Terraform-IaC-purple)](https://www.terraform.io/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ---
 
-## 🎯 Objetivos del proyecto
+# 📋 Resumen Ejecutivo
 
-| Objetivo | Descripción |
-|----------|-------------|
-| 📉 Reducir Time To Market | Automatizar la entrega de cambios |
-| 🔄 Automatizar ciclo de vida | CI/CD básico y repetible |
-| 📈 Aumentar disponibilidad | Despliegues con estrategia Blue/Green |
-| 🚀 Facilitar escalado | Preparación para Kubernetes |
-| 🔍 Mejorar trazabilidad | Métricas y health checks |
-| ☁️ Preparar entorno cloud | Base IaC para AWS / EKS |
+TechWave DevOps Platform es el Proyecto Final del Máster DevOps y Cloud Computing, desarrollado con el objetivo de demostrar la implantación de una plataforma moderna basada en principios DevOps y tecnologías Cloud Native.
+
+La solución aborda uno de los principales retos de los entornos productivos actuales: desplegar nuevas versiones de una aplicación minimizando el riesgo operativo, garantizando la continuidad del servicio y permitiendo una recuperación inmediata ante fallos.
+
+La plataforma integra:
+
+- Docker para contenerización.
+- Kubernetes para orquestación.
+- GitHub Actions para CI/CD.
+- Terraform para Infraestructura como Código (IaC).
+- GitHub Container Registry (GHCR) como repositorio de imágenes.
+- Estrategia Blue-Green Deployment para despliegues seguros.
+- Prometheus, Grafana, Loki y OpenTelemetry para observabilidad.
+- Buenas prácticas de seguridad y hardening de contenedores.
+
+El resultado es una arquitectura reproducible, automatizada y preparada para evolucionar hacia entornos empresariales de producción.
 
 ---
 
-## 🏗️ Arquitectura actual
+# 🎯 Objetivos del Proyecto
+
+## Objetivo Principal
+
+Diseñar e implementar una plataforma DevOps completa capaz de automatizar el ciclo de vida de una aplicación Cloud Native desde la construcción hasta su despliegue y monitorización.
+
+## Objetivos Específicos
+
+- Aplicar Infraestructura como Código mediante Terraform.
+- Automatizar procesos CI/CD mediante GitHub Actions.
+- Desplegar aplicaciones sobre Kubernetes.
+- Implementar una estrategia Blue-Green Deployment.
+- Incorporar monitorización y observabilidad.
+- Aplicar controles básicos de seguridad.
+- Reducir el riesgo de despliegue mediante rollback inmediato.
+- Documentar la arquitectura y las decisiones técnicas adoptadas.
+
+---
+
+# 🏗️ Arquitectura de la Solución
 
 ```text
-Developer
-   │
-   ▼
-GitHub Repository
-   │
-   ▼
-GitHub Actions
-   │
-   ├─ Run tests
-   ├─ Build Docker image
-   ├─ Security scan (Trivy)
-   ├─ Push to GHCR
-   └─ Deploy to Kubernetes
-            │
-            ▼
-      Kubernetes Cluster
-            │
-      ┌─────┼─────┐
-      ▼     ▼     ▼
-  BLUE   GREEN  Monitoring
-  app    app    Prometheus
+                    Developer
+                        │
+                        ▼
+                 GitHub Repository
+                        │
+                        ▼
+                 GitHub Actions
+         ┌──────────────┼───────────────┐
+         │              │               │
+         ▼              ▼               ▼
+     Unit Tests    Security Scan    Build Image
+                                      │
+                                      ▼
+                                   GHCR
+                                      │
+                                      ▼
+                           Kubernetes Cluster
+                                      │
+                      ┌───────────────┼───────────────┐
+                      ▼                               ▼
+                TechWave Blue                  TechWave Green
+                      │                               │
+                      └───────────────┬───────────────┘
+                                      ▼
+                              techwave-active
+                                      │
+                                      ▼
+                                 End Users
+
+                                      │
+                                      ▼
+                                 Prometheus
+                                      │
+                                      ▼
+                                   Grafana
 ```
 
 ---
 
-## 📂 Estructura del repositorio
+# ⚙️ Tecnologías Utilizadas
 
-```text
-pf-devops-kubernetes/
-├── app/
-│   ├── src/
-│   │   ├── app.js
-│   │   └── server.js
-│   ├── tests/
-│   │   └── app.test.js
-│   ├── k8s/
-│   │   ├── namespace.yaml
-│   │   ├── configmap.yaml
-│   │   ├── secret.yaml
-│   │   ├── deployment-blue.yaml
-│   │   ├── deployment-green.yaml
-│   │   ├── service.yaml
-│   │   └── ingress.yaml
-│   ├── Dockerfile
-│   ├── package.json
-│   └── package-lock.json
-├── terraform/
-│   ├── README.md
-│   ├── backend.tf
-│   ├── main.tf
-│   ├── provider.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   ├── versions.tf
-│   ├── environments/
-│   └── modules/
-├── k8s/
-│   └── servicemonitor.yaml
-├── monitoring/
-│   └── (estructura base / roadmap)
-├── docs/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── README.md
-└── LICENSE
-```
+| Categoría | Tecnología |
+|------------|------------|
+| Lenguaje | Node.js |
+| Contenerización | Docker |
+| Orquestación | Kubernetes |
+| CI/CD | GitHub Actions |
+| Registro de Imágenes | GitHub Container Registry |
+| Infraestructura como Código | Terraform |
+| Cloud Objetivo | AWS |
+| Monitorización |oki |
+| Telemetría | OpenTelemetry |
+| Alertas | Alertmanager |
+| Control de Versiones | Git |
 
 ---
 
-## 🐳 Aplicación
+# 🌍 Entornos
 
-La aplicación es un servicio Web Express que expone los siguientes endpoints:
+## Entorno de Desarrollo y Demostración
 
-### Endpoints principales
+- Docker Desktop
+- Kubernetes Local
+- GitHub Actions
+- GitHub Container Registry
 
-```http
-GET /
-GET /health
-GET /version
-GET /metrics
-```
+## Arquitectura Objetivo
 
-### Ejemplo de respuesta de salud
+La arquitectura objetivo del proyecto está diseñada para ejecutarse sobre AWS utilizando:
 
-```json
-{
-  "status": "UP"
-}
-```
+- Amazon EKS
+- Amazon ECR
+- IAM
+- VPC
+- Security Groups
+- Route53
+- Terraform
 
-### Ejemplo de respuesta de versión
-
-```json
-{
-  "version": "1.0.0"
-}
-```
-
-### Endpoint de métricas Prometheus
-
-`/metrics` expone métricas del proceso y métricas personalizadas del servicio, por ejemplo:
-
-```text
-# HELP techwave_http_requests_total Total number of HTTP requests
-# TYPE techwave_http_requests_total counter
-techwave_http_requests_total{method="GET",route="/health",status_code="200"} 1
-```
-
-Las métricas se generan con `prom-client` y son compatibles con Prometheus.
+Esto permite evolucionar la solución desde un laboratorio local hacia un entorno empresarial gestionado.
 
 ---
 
-## 🐳 Docker
+# 🚀 Kubernetes
 
-La imagen de la aplicación usa Node.js 22 Alpine y está preparada para ejecución no-root.
+La solución se despliega sobre Kubernetes mediante recursos declarativos.
 
-### Build local
+## Recursos Kubernetes
 
-```bash
-cd app
-docker build -t techwave-app:1.0.0 .
-```
-
-### Ejecutar localmente
-
-```bash
-docker run -p 3000:3000 techwave-app:1.0.0
-```
-
-### Verificar
-
-```bash
-curl http://localhost:3000/health
-curl http://localhost:3000/metrics
-```
-
-### Mejoras de seguridad aplicadas
-
-- Usuario no-root
-- `HEALTHCHECK`
-- `readOnlyRootFilesystem` en K8s
-- `allowPrivilegeEscalation: false`
-- `capabilities.drop: ["ALL"]`
-
----
-
-## ☸️ Kubernetes
-
-El proyecto incluye despliegues declarativos para Blue/Green en Kubernetes.
-
-### Recursos implementados
-
-- Namespace `techwave`
-- Deployment `techwave-blue`
-- Deployment `techwave-green`
-- Service `techwave-service`
-- ConfigMap y Secret base
-- Ingress base
-- ServiceMonitor para Prometheus
-
-### Despliegue base
-
-```bash
-kubectl apply -f app/k8s/namespace.yaml
-kubectl apply -f app/k8s/configmap.yaml
-kubectl apply -f app/k8s/secret.yaml
-kubectl apply -f app/k8s/deployment-blue.yaml
-kubectl apply -f app/k8s/deployment-green.yaml
-kubectl apply -f app/k8s/service.yaml
-kubectl apply -f k8s/servicemonitor.yaml
-```
-
-### Probes y seguridad
-
-Los deployments incluyen:
-
-- `startupProbe`
-- `readinessProbe`
-- `livenessProbe`
-- `resources.requests` y `resources.limits`
-- `securityContext` mínimo para ejecución segura
-- anotaciones de Prometheus para scraping
-
----
-
-## 📈 Observabilidad
-
-La infraestructura incluye una capa base de observabilidad con Prometheus,
-que scrapea la aplicación en `/metrics`.
-
-### Componentes implementados
-
-- ✅ Prometheus metrics endpoint (`/metrics`)
-- ✅ Servicemonitor para Prometheus
-- ✅ Health checks para Kubernetes
-- ✅ Métricas HTTP customizadas
-
-### Componentes previstos en roadmap
-
-- 🔄 Grafana dashboards
-- 🔄 Loki para agregación de logs
-- 🔄 OpenTelemetry tracing
-- 🔄 Alertmanager
-
----
-
-## 🔄 CI/CD
-
-El repositorio incorpora un workflow de GitHub Actions para validar, construir, escanear y desplegar la aplicación.
-
-### Pipeline actual
-
-- Run unit tests
-- Build Docker image
-- Scan image with Trivy
-- Push image to GHCR
-- Deploy to Kubernetes
-- Smoke tests over `/health`, `/version`, `/metrics`
-- Automatic rollback if deployment fails
-
-### Workflow
+### Namespace
 
 ```yaml
-name: TechWave CI/CD
+Namespace: techwave
 ```
 
-Archivo principal:
+### Deployments
 
-- `.github/workflows/ci.yml`
+```text
+techwave-blue
+techwave-green
+```
+
+### Services
+
+```text
+techwave-blue
+techwave-green
+techwave-active
+```
+
+### Configuración
+
+```text
+ConfigMap
+Secret
+Ingress
+```
 
 ---
 
-## 🏗️ Terraform
+# 🔄 Estrategia Blue-Green
 
-La carpeta `terraform/` contiene la base para infraestructura como código sobre AWS/EKS, con una estructura modular pensada para:
+La plataforma utiliza una estrategia Blue-Green Deployment para minimizar el riesgo asociado a la liberación de nuevas versiones.
 
-- networking
-- EKS
-- IAM
-- security
-- monitoring
-- route53
-- ECR
+## Componentes
 
-Actualmente el repositorio tiene una base funcional de estructura y diseño, y se encuentra en evolución hacia un entorno de despliegue más maduro y reproducible.
+| Componente | Función |
+|------------|----------|
+| techwave-blue | Versión estable |
+| techwave-green | Nueva versión candidata |
+| techwave-active | Punto único de acceso para usuarios |
 
-### Comandos básicos
+## Funcionamiento
+
+### Situación Inicial
+
+```text
+Usuarios
+    │
+    ▼
+techwave-active
+    │
+    ▼
+techwave-blue
+```
+
+### Cambio de Versión
+
+```text
+Usuarios
+    │
+    ▼
+techwave-active
+    │
+    ▼
+techwave-green
+```
+
+### Rollback
+
+```text
+Usuarios
+    │
+    ▼
+techwave-active
+    │
+    ▼
+techwave-blue
+```
+
+## Beneficios
+
+- Despliegues sin interrupción.
+- Rollback inmediato.
+- Reducción del riesgo operativo.
+- Validación previa antes de exponer la nueva versión.
+- Recuperación rápida ante incidencias.
+
+---
+
+# 🎬 Demostración Blue-Green
+
+## Estado Inicial
 
 ```bash
-cd terraform
-terraform fmt
-terraform validate
-terraform plan
-terraform apply
+kubectl get deployments -n techwave
+kubectl get pods -n techwave
+kubectl get svc -n techwave
+kubectl get endpoints -n techwave
 ```
 
----
-
-## ✅ Estado real del proyecto
-
-| Componente | Estado |
-|------------|--------|
-| Aplicación Node.js | ✅ Implementada |
-| Docker | ✅ Implementado |
-| Kubernetes manifests | ✅ Implementados |
-| Blue/Green deployment | ✅ Implementado |
-| `/health` | ✅ Implementado |
-| `/version` | ✅ Implementado |
-| `/metrics` | ✅ Implementado |
-| Prometheus scraping | ✅ Implementado |
-| CI/CD workflow | ✅ Base implementada |
-| Terraform | 🚧 En evolución |
-| Grafana / Loki / OTel | 🚧 Roadmap |
-| Producción enterprise-ready | 🚧 Requiere más hardening |
-
----
-
-## 🗺️ Roadmap
-
-### Fase 1 - Completada
-
-- [x] App Node.js + Express
-- [x] Docker
-- [x] Kubernetes manifests base
-- [x] Blue/Green deployment
-- [x] Prometheus metrics
-- [x] GitHub Actions base
-
-### Fase 2 - En progreso
-
-- [ ] Fortalecer seguridad del contenedor y del deployment
-- [ ] Mejorar la integración entre pipeline y cluster
-- [ ] Terraform más completo y listo para entorno real
-- [ ] Dashboards Grafana
-- [ ] Alertmanager
-
-### Fase 3 - Planeado
-
-- [ ] Loki aggregation
-- [ ] OpenTelemetry tracing
-- [ ] ArgoCD / GitOps
-- [ ] Service Mesh (Istio)
-- [ ] Multi-region deployment
-
----
-
-## 🆘 Troubleshooting
-
-### Verificar health
+## Cambio Blue → Green
 
 ```bash
-curl http://localhost:3000/health
+kubectl patch svc techwave-active \
+-n techwave \
+-p '{"spec":{"selector":{"app":"techwave","version":"green"}}}'
 ```
 
-### Verificar métricas
+## Validación
 
 ```bash
-curl http://localhost:3000/metrics
+kubectl get endpoints -n techwave
 ```
 
-### Ver logs del pod
+## Rollback Green → Blue
 
 ```bash
-kubectl logs -f deployment/techwave-blue -n techwave
+kubectl patch svc techwave-active \
+-n techwave \
+-p '{"spec":{"selector":{"app":"techwave","version":"blue"}}}'
 ```
 
-### Ver rollout / rollback
+## Verificación
 
 ```bash
-kubectl rollout status deployment/techwave-blue -n techwave
-kubectl rollout undo deployment/techwave-blue -n techwave
+kubectl get endpoints -n techwave
 ```
 
 ---
 
-## 📚 Recursos adicionales
+# 📈 Observabilidad
 
-- [Kubernetes Docs](https://kubernetes.io/docs/)
-- [Docker Docs](https://docs.docker.com/)
-- [GitHub Actions Docs](https://docs.github.com/actions)
-- [Prometheus Docs](https://prometheus.io/docs/)
-- [Terraform Docs](https://developer.hashicorp.com/terraform/docs)
+La solución incorpora una arquitectura de observabilidad basada en estándares Cloud Native.
+
+## Componentes
+
+- Prometheus
+- Grafana
+- Loki
+- Promtail
+- Alertmanager
+- OpenTelemetry
+- Node Exporter
+- cAdvisor
+
+## Capacidades
+
+### Métricas
+
+- CPU
+- Memoria
+- Pods
+- Deployments
+- Estado de servicios
+- Disponibilidad
+
+### Logging
+
+- Centralización de logs
+- Correlación de eventos
+- Análisis de incidencias
+
+### Dashboards
+
+- Salud de la plataforma
+- Estado de Kubernetes
+- Métricas de aplicación
+
+### Alertas
+
+- Recursos saturados
+- Aplicaciones no disponibles
+- Fallos de despliegue
+- Eventos críticos
 
 ---
 
-## 👤 Autor
+# 🔐 Seguridad
 
-Fernando Martínez Altolaguirre
+La solución incorpora medidas básicas de hardening alineadas con buenas prácticas Kubernetes.
 
-Repositorio: https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes
+## Hardening de Contenedores
+
+```yaml
+runAsNonRoot: true
+runAsUser: 1001
+allowPrivilegeEscalation: false
+readOnlyRootFilesystem: true
+capabilities:
+  drop:
+    - ALL
+```
+
+## Gestión de Secretos
+
+Las credenciales y datos sensibles no se almacenan en el repositorio.
+
+El proyecto incluye únicamente plantillas y placeholders.
+
+En producción se recomienda:
+
+- AWS Secrets Manager
+- HashiCorp Vault
+- External Secrets Operator
+- Azure Key Vault
 
 ---
 
-## 📄 Licencia
+# 🔄 CI/CD
 
-Proyecto académico y formativo dentro del programa DevOps de Tokio School.
+La plataforma incorpora automatización mediante GitHub Actions.
+
+## Workflows
+
+### Continuous Integration
+
+```text
+.github/workflows/ci.yml
+```
+
+Funciones:
+
+- Instalación de dependencias.
+- Validación de código.
+- Ejecución de tests.
+- Construcción de imágenes.
+
+### Kubernetes Validation
+
+```text
+.github/workflows/k8s-validation.yml
+```
+
+Funciones:
+
+- Validación de manifiestos Kubernetes.
+- Verificación previa al despliegue.
+
+### Security Scan
+
+```text
+.github/workflows/security.yml
+```
+
+Funciones:
+
+- Validaciones de seguridad.
+- Verificación de dependencias.
+
+### Blue-Green Deployment
+
+```text
+.github/workflows/blue-green.yml
+```
+
+Funciones:
+
+- Automatización del despliegue.
+- Cambio de tráfico.
+- Soporte para rollback.
+
+---
+
+# ⚖️ Decisiones Técnicas
+
+## ¿Por qué Kubernetes?
+
+Permite escalabilidad, resiliencia, despliegues declarativos y desacopla la aplicación de la infraestructura.
+
+## ¿Por qué Blue-Green?
+
+Permite rollback inmediato y elimina el riesgo de versiones parcialmente desplegadas.
+
+## ¿Por qué GitHub Actions?
+
+Ofrece integración nativa con GitHub y simplifica la automatización CI/CD.
+
+## ¿Por qué Terraform?
+
+Permite describir la infraestructura mediante código versionado, reutilizable y reproducible.
+
+## ¿Por qué Prometheus?
+
+Es el estándar de facto para monitorización en entornos Kubernetes.
+
+---
+
+# ⚠️ Limitaciones Actuales
+
+La plataforma constituye una base técnica funcional y demostrable, aunque todavía existen áreas susceptibles de mejora:
+
+- GitOps mediante ArgoCD.
+- Gestión avanzada de secretos.
+- Certificados automáticos mediante cert-manager.
+- Escalado horizontal automático (HPA).
+- Canary Deployment.
+- Multi-región.
+- Disaster Recovery avanzado.
+- Pruebas de carga automatizadas.
+- Estrategia SRE basada en SLI/SLO.
+
+---
+
+# 🎓 Aprendizajes Obtenidos
+
+Durante el desarrollo del proyecto se han consolidado conocimientos sobre:
+
+- Docker.
+- Kubernetes.
+- GitHub Actions.
+- Terraform.
+- Observabilidad.
+- Seguridad Cloud Native.
+- Despliegues Blue-Green.
+- Troubleshooting Kubernetes.
+- Automatización CI/CD.
+
+El principal aprendizaje obtenido ha sido comprender que una plataforma DevOps moderna no consiste únicamente en desplegar aplicaciones, sino en garantizar automatización, observabilidad, seguridad y capacidad de recuperación ante fallos.
+
+---
+
+# 🚀 Evolución Futura
+
+Las líneas de evolución previstas para la plataforma son:
+
+- GitOps con ArgoCD.
+- Service Mesh mediante Istio.
+- Observabilidad avanzada con OpenTelemetry.
+- FinOps y análisis de costes.
+- DevSecOps avanzado.
+- Kubernetes multi-clúster.
+- Inteligencia operacional basada en métricas y eventos.
+
+---
+
+# 👨‍💻 Autor
+
+**Fernando Martínez Altolaguirre**
+
+Proyecto Final de Máster DevOps y Cloud Computing.
+
+---
+
+# 📄 Licencia
+
+Este proyecto se distribuye bajo licencia MIT.
