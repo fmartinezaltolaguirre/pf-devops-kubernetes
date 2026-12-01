@@ -1,45 +1,32 @@
-# Terraform Infrastructure as Code
+# Infraestructura como Código con Terraform
 
-## Resumen
+## Estado actual
 
-La carpeta `terraform/` del repositorio contiene una base de Infraestructura como Código para desplegar la plataforma TechWave sobre AWS, con una estructura modular pensada para un entorno Kubernetes/EKS.
+El directorio `terraform/` contiene una estructura modular de Terraform orientada a AWS y preparada como base para una plataforma basada en EKS.
 
-Es importante matizar que este repositorio tiene una estructura de Terraform bien organizada y orientada a la práctica, pero no es un despliegue completamente validado en producción ni una implementación final de un entorno cloud real. Actualmente funciona más como una base académica/tecnológica sobre la que seguir ampliando.
+Actualmente **no debe considerarse una infraestructura desplegable o validada de extremo a extremo**. Solo la composición raíz y algunos recursos están definidos; varios módulos son marcadores de posición y existen referencias que impiden tratar el proyecto como producción real.
 
----
+### Implementado parcialmente
 
-## Estado real del repo
+- Provider AWS con región configurable y etiquetas por defecto.
+- Versión mínima de Terraform y restricción del proveedor AWS.
+- Backend local.
+- VPC y cuatro subredes: dos públicas y dos privadas.
+- Repositorio ECR `techwave-app` con inmutabilidad de tags y escaneo al hacer push.
+- Variables y outputs de composición.
+- Archivo de variables para el entorno `dev`.
 
-### Lo que sí existe
+### Pendiente o incompleto
 
-- Estructura principal de Terraform con archivos raíz:
-  - `main.tf`
-  - `provider.tf`
-  - `variables.tf`
-  - `outputs.tf`
-  - `versions.tf`
-  - `backend.tf`
-- Módulos con intención de separación funcional:
-  - `modules/networking`
-  - `modules/ecr`
-  - `modules/eks`
-  - `modules/iam`
-  - `modules/security`
-  - `modules/monitoring`
-  - `modules/route53`
-- Definición de variables comunes y provisionamiento de AWS provider.
-- Integración de la composición principal con módulos por dominio.
+- El módulo EKS contiene un cluster con `role_arn = "REPLACE_ROLE_ARN"` y `subnet_ids = []`.
+- El módulo IAM no define roles o políticas.
+- Los módulos security, monitoring y route53 no despliegan recursos reales.
+- Networking crea subredes, pero no Internet Gateway, tablas de rutas, NAT Gateway ni asociaciones documentadas.
+- No existen directorios ni archivos `terraform.tfvars` de `pre` o `prod`; solo existe `environments/dev`.
+- `kms_key_arn`, `hosted_zone_id` y algunos valores de salida son marcadores de posición.
+- No se aporta evidencia de un `terraform apply` validado contra AWS.
 
-### Lo que todavía no es completamente real
-
-- No hay evidencia de un `terraform apply` validado contra AWS en este repo.
-- El backend actual es `local`, no remoto (`S3 + DynamoDB`).
-- Algunos módulos están definidos como estructura de base, pero no todos han sido completamente desplegados o comprobados en ejecución real.
-- La documentación debe leerse como una base de infraestructura lista para evolucionar, no como una plataforma ya operativa en producción.
-
----
-
-## Estructura actual
+## Estructura real
 
 ```text
 terraform/
@@ -51,9 +38,8 @@ terraform/
 ├── outputs.tf
 ├── versions.tf
 ├── environments/
-│   ├── dev/
-│   ├── pre/
-│   └── prod/
+│   └── dev/
+│       └── terraform.tfvars
 └── modules/
     ├── networking/
     ├── ecr/
@@ -64,50 +50,39 @@ terraform/
     └── route53/
 ```
 
----
+También pueden existir directorios o archivos auxiliares dentro de `modules/`. Se debe considerar la implementación real de cada módulo, no sus nombres o comentarios, como fuente de verdad.
 
 ## Archivos raíz
 
 ### `versions.tf`
 
-Define la versión mínima de Terraform y el proveedor AWS requerido.
-
-```hcl
-terraform {
-  required_version = ">= 1.8"
-
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-  }
-}
-```
+Requiere Terraform `>= 1.8` y el proveedor AWS de HashiCorp con restricción `~> 5.0`.
 
 ### `provider.tf`
 
-Configura el provider AWS con región configurable y etiquetas por defecto.
+Configura la región mediante `var.aws_region`, cuyo valor predeterminado es `eu-west-1`, y aplica etiquetas comunes:
+
+- `Project = var.project_name`
+- `Environment = var.environment`
+- `ManagedBy = "Terraform"`
+
+El nombre de proyecto predeterminado es `techwave`.
+
+### `backend.tf`
+
+El estado utiliza el backend local:
 
 ```hcl
-provider "aws" {
-  region = var.aws_region
-
-  default_tags {
-    tags = {
-      Project     = var.project_name
-      Environment = var.environment
-      ManagedBy   = "Terraform"
-    }
-  }
+terraform {
+  backend "local" {}
 }
 ```
 
+No hay configuración de S3 ni DynamoDB. Para trabajo en equipo o producción sería necesario configurar un backend remoto con bloqueo y control de acceso.
+
 ### `variables.tf`
 
-Contiene variables globales para nombre del proyecto, entorno, región y rangos de red.
-
-Ejemplos relevantes:
+Las variables globales son:
 
 - `project_name`
 - `environment`
@@ -117,162 +92,143 @@ Ejemplos relevantes:
 - `public_subnet_b_cidr`
 - `private_subnet_a_cidr`
 - `private_subnet_b_cidr`
+- `availability_zone_a`
+- `availability_zone_b`
 
-### `backend.tf`
-
-Actualmente usa backend local:
-
-```hcl
-terraform {
-  backend "local" {}
-}
-```
-
-Esto es útil para entornos académicos o locales, pero para equipos reales y despliegues compartidos se recomienda migrarlo a:
-
-- S3 para almacenamiento del estado
-- DynamoDB para locking
-- trazabilidad y colaboración
+`environment`, las CIDR y las zonas de disponibilidad no tienen valores predeterminados y deben proporcionarse.
 
 ### `main.tf`
 
-Es el punto de composición principal del despliegue. Aquí se invocan los módulos de networking, ECR, EKS, IAM, security, monitoring y route53.
+Invoca los módulos:
 
-```hcl
-module "networking" {
-  source = "./modules/networking"
-  environment = var.environment
-  vpc_cidr = var.vpc_cidr
-  public_subnet_a_cidr = var.public_subnet_a_cidr
-  public_subnet_b_cidr = var.public_subnet_b_cidr
-  private_subnet_a_cidr = var.private_subnet_a_cidr
-  private_subnet_b_cidr = var.private_subnet_b_cidr
-  availability_zone_a = var.availability_zone_a
-  availability_zone_b = var.availability_zone_b
-}
-```
+- `networking`
+- `ecr`
+- `eks`
+- `iam`
+- `security`
+- `monitoring`
+- `route53`
+
+Solo se pasan variables al módulo `networking`. Los demás módulos no reciben actualmente variables ni referencias reales a los recursos creados por otros módulos.
 
 ### `outputs.tf`
 
-Expone valores útiles para integrar la infraestructura con el resto del sistema, por ejemplo:
+Expone:
 
-- `vpc_id`
-- `ecr_repository_url`
-- `eks_cluster_name`
-- `eks_cluster_endpoint`
-- `kms_key_arn`
-- `hosted_zone_id`
+- ID de la VPC.
+- URL del repositorio ECR.
+- Nombre y endpoint del cluster EKS.
+- ARN KMS de marcador de posición.
+- ID de zona Route 53 de marcador de posición.
 
----
+Los nombres del EKS y de los repositorios son configuraciones previstas en los módulos, no evidencias de recursos ya creados.
 
-## Módulos previstos
+## Entorno `dev`
 
-### `modules/networking`
+El archivo `terraform/environments/dev/terraform.tfvars` define:
 
-Objetivo: provisionar la red base necesaria para la infraestructura del proyecto.
+```hcl
+environment = "dev"
+aws_region  = "eu-west-1"
 
-Incluye la intención de crear:
+vpc_cidr = "10.0.0.0/16"
 
-- VPC
-- subredes públicas y privadas
-- tablas de enrutamiento
-- gateway
-- seguridad de red
+public_subnet_a_cidr  = "10.0.1.0/24"
+public_subnet_b_cidr  = "10.0.2.0/24"
+private_subnet_a_cidr = "10.0.10.0/24"
+private_subnet_b_cidr = "10.0.20.0/24"
 
-### `modules/ecr`
+availability_zone_a = "eu-west-1a"
+availability_zone_b = "eu-west-1b"
+```
 
-Objetivo: centralizar la gestión del registro de imágenes Docker.
+Solo existe este conjunto de valores. No se debe afirmar que existan entornos separados `pre` o `prod`.
 
-Se orienta a recursos como:
+## Módulos
 
-- ECR repository
-- políticas de ciclo de vida
-- control de versiones de imágenes
+### Networking
 
-### `modules/eks`
+Crea:
 
-Objetivo: desplegar el cluster de Kubernetes gestionado por AWS.
+- Una VPC con el bloque CIDR recibido.
+- Dos subredes públicas en las zonas `a` y `b`.
+- Dos subredes privadas en las mismas zonas.
+- Salidas con los IDs de VPC y subredes.
 
-Se enfoca en:
+No crea todavía Internet Gateway, NAT Gateway, tablas de rutas ni reglas de routing. Por ello no ofrece por sí solo una red pública/privada funcional completa.
 
-- EKS cluster
-- node groups
-- networking y seguridad de control plane
+### ECR
 
-### `modules/iam`
+Crea el repositorio `techwave-app` con:
 
-Objetivo: gestionar identidades y permisos con el principio de mínimo privilegio.
+- Mutabilidad de tags inmuta (`IMMUTABLE`).
+- Escaneo de imágenes al hacer push.
+- Salidas para nombre, URL y ARN del repositorio.
 
-### `modules/security`
+### EKS
 
-Objetivo: manejar seguridad de infraestructura, incluidos:
+Contiene un recurso `aws_eks_cluster` de ejemplo o esqueleto:
 
-- KMS
-- Secrets Manager
-- cifrado
+- Nombre fijo: `eks-techwave`.
+- ARN de rol reemplazable: `REPLACE_ROLE_ARN`.
+- Lista de subredes vacía.
 
-### `modules/monitoring`
+El módulo no está listo para aplicar sin completar primero el IAM, las subredes y la conexión con el módulo networking.
 
-Objetivo: preparar la observabilidad de la infraestructura con Prometheus, Grafana y métricas de AWS.
+### IAM
 
-### `modules/route53`
+El módulo no contiene recursos IAM reales, solo comentarios y la definición de sus archivos base.
 
-Objetivo: gestionar DNS y resolución de nombres para servicios de la plataforma.
+### Security
 
----
+El módulo no crea actualmente KMS, Secrets Manager ni otros recursos. Su output `kms_key_arn` devuelve un texto de marcador de posición.
 
-## Cómo usarlo
+### Monitoring
 
-### Inicializar
+El módulo no crea Prometheus, Grafana, CloudWatch ni recursos de AWS. Su output describe una evolución futura mediante texto.
+
+### Route 53
+
+El módulo no crea zonas ni registros DNS. Su output devuelve `future-route53-zone` como marcador de posición.
+
+## Uso previsto
+
+Desde la raíz de `terraform/`:
 
 ```bash
-cd terraform
 terraform init
-```
-
-### Validar sintaxis
-
-```bash
-terraform fmt
+terraform fmt -check -recursive
 terraform validate
+terraform plan -var-file="environments/dev/terraform.tfvars"
 ```
 
-### Ver plan
+Para revisar cambios antes de aplicarlos:
 
 ```bash
-terraform plan
+terraform apply -var-file="environments/dev/terraform.tfvars"
 ```
 
-### Aplicar
+`terraform apply` puede crear recursos facturables o modificar infraestructura. Antes de ejecutarlo, deben completarse al menos el módulo EKS, los roles IAM, las subredes disponibles y los módulos dependientes.
 
-```bash
-terraform apply
-```
+Los comandos `terraform destroy` y `terraform apply` requieren credenciales AWS válidas y una revisión previa del plan.
 
-### Destruir
+## Próximos pasos necesarios
 
-```bash
-terraform destroy
-```
+Antes de considerar el despliegue funcional se requiere:
 
----
-
-## Recomendaciones para producción
-
-Este repositorio está bien estructurado como base de proyecto, pero para producción real se recomienda:
-
-- cambiar el backend local por S3 + DynamoDB
-- separar entornos (`dev`, `pre`, `prod`) con tfvars específicos
-- añadir `remote_state` / lock / auditability
-- revisar y validar cada módulo individualmente
-- introducir `terraform validate` y tests de calidad en CI
-- usar `workspaces` o módulos por entorno para evitar acoplamiento
-- añadir policies y controles de seguridad para IAM y networking
-
----
+1. Completar IAM y proporcionar un rol válido al cluster EKS.
+2. Conectar EKS con las subredes del módulo networking.
+3. Añadir Internet Gateway, rutas, NAT Gateway y asociaciones si las subredes públicas y privadas se van a usar como tal.
+4. Añadir node groups o Fargate profiles si se pretende ejecutar cargas de trabajo.
+5. Implementar security, monitoring y Route 53 o retirar los módulos/placeholders que no aporten recursos reales.
+6. Sustituir los outputs de marcador de posición por valores reales.
+7. Crear configuraciones separadas solo para los entornos que existan realmente.
+8. Migrar el estado a un backend remoto seguro para trabajo colaborativo.
+9. Integrar `terraform fmt`, `terraform validate` y validaciones de seguridad en CI.
+10. Ejecutar un plan completo y documentar las limitaciones o costes del despliegue.
 
 ## Conclusión
 
-La carpeta `terraform/` es una base sólida de IaC para la plataforma TechWave, con una estructura clara y alineada con una arquitectura cloud-native. Sin embargo, hay que entenderla como un proyecto en evolución: bien organizada, pero aún no completamente validada como infraestructura en producción real.
+`terraform/` constituye una estructura académica inicial y modular para AWS, con una VPC básica y un repositorio ECR reales en HCL. La definición de EKS todavía contiene placeholders y los módulos IAM, security, monitoring y Route 53 no están implementados.
 
-Es una excelente base académica y de aprendizaje, y un punto de partida serio para una implementación real en AWS/EKS.
+Por tanto, la carpeta representa una **base en evolución**, no una infraestructura AWS/EKS completa ni un despliegue comprobado en producción.
