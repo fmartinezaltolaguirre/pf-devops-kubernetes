@@ -27,6 +27,243 @@ La plataforma integra:
 El resultado es una arquitectura reproducible, automatizada y preparada para evolucionar hacia entornos empresariales de producción.
 
 ---
+# 📑 Tabla de Contenidos
+
+- [📋 Resumen Ejecutivo](#-resumen-ejecutivo)
+- [🎯 Objetivos del Proyecto](#-objetivos-del-proyecto)
+- [🏗️ Arquitectura de la Solución](#️-arquitectura-de-la-solución)
+- [⚙️ Tecnologías Utilizadas](#️-tecnologías-utilizadas)
+- [🌍 Entornos](#-entornos)
+- [🛠️ Instalación y Puesta en Marcha](#️-instalación-y-puesta-en-marcha)
+- [🚀 Kubernetes](#-kubernetes)
+- [🔄 Estrategia Blue-Green](#-estrategia-blue-green)
+- [🎬 Demostración Blue-Green](#-demostración-blue-green)
+- [📈 Observabilidad](#-observabilidad)
+- [🔐 Seguridad](#-seguridad)
+- [🔄 CI/CD](#-cicd)
+- [⚖️ Decisiones Técnicas](#️-decisiones-técnicas)
+- [⚠️ Limitaciones Actuales](#️-limitaciones-actuales)
+- [🎓 Aprendizajes Obtenidos](#-aprendizajes-obtenidos)
+- [🚀 Evolución Futura](#-evolución-futura)
+- [👨‍💻 Autor](#-autor)
+- [📄 Licencia](#-licencia)
+---
+# 🛠️ Instalación y Puesta en Marcha
+
+## Requisitos Previos
+
+Para ejecutar la solución es necesario disponer de:
+
+### Herramientas
+
+- Git
+- Docker Desktop
+- Kubernetes
+- kubectl
+- Node.js 20+
+- Docker Engine 29+
+- GitHub Account
+
+### Verificación
+
+```bash
+git --version
+docker version
+kubectl version --client
+node --version
+```
+
+---
+
+## Clonación del Repositorio
+
+```bash
+git clone https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes.git
+
+cd pf-devops-kubernetes
+```
+
+---
+
+## Construcción de la Aplicación
+
+Acceder al directorio de la aplicación:
+
+```bash
+cd app
+```
+
+Instalar dependencias:
+
+```bash
+npm install
+```
+
+Ejecutar pruebas:
+
+```bash
+npm test
+```
+
+Arrancar la aplicación localmente:
+
+```bash
+npm start
+```
+
+La aplicación quedará disponible en:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## Construcción de la Imagen Docker
+
+```bash
+docker build -t techwave-app .
+```
+
+Verificar imagen:
+
+```bash
+docker images
+```
+
+Ejecutar contenedor:
+
+```bash
+docker run -d -p 3000:3000 techwave-app
+```
+
+Comprobar acceso:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## Configuración de Kubernetes
+
+Verificar clúster:
+
+```bash
+kubectl cluster-info
+```
+
+Verificar nodos:
+
+```bash
+kubectl get nodes
+```
+
+---
+
+## Creación del Namespace
+
+```bash
+kubectl apply -f app/k8s/namespace.yaml
+```
+
+Validar:
+
+```bash
+kubectl get namespaces
+```
+
+---
+
+## Despliegue de Configuración
+
+```bash
+kubectl apply -f app/k8s/configmap.yaml
+kubectl apply -f app/k8s/secret.yaml
+```
+
+---
+
+## Despliegue Blue-Green
+
+```bash
+kubectl apply -f app/k8s/deployment-blue.yaml
+
+kubectl apply -f app/k8s/deployment-green.yaml
+
+kubectl apply -f app/k8s/service.yaml
+```
+
+---
+
+## Verificación del Despliegue
+
+Comprobar Deployments:
+
+```bash
+kubectl get deployments -n techwave
+```
+
+Comprobar Pods:
+
+```bash
+kubectl get pods -n techwave
+```
+
+Resultado esperado:
+
+```text
+techwave-blue     2/2 Ready
+techwave-green    2/2 Ready
+```
+
+Comprobar Servicios:
+
+```bash
+kubectl get svc -n techwave
+```
+
+Comprobar Endpoints:
+
+```bash
+kubectl get endpoints -n techwave
+```
+
+---
+
+## Acceso a la Aplicación
+
+Port Forward del servicio activo:
+
+```bash
+kubectl port-forward svc/techwave-active \
+-n techwave 8080:80
+```
+
+Acceso desde navegador:
+
+```text
+http://localhost:8080
+```
+
+---
+
+## Desinstalación
+
+Eliminar recursos desplegados:
+
+```bash
+kubectl delete namespace techwave
+```
+
+Comprobación:
+
+```bash
+kubectl get namespaces
+```
+
+El namespace `techwave` ya no deberá aparecer en la lista.
+---
 
 # 🎯 Objetivos del Proyecto
 
