@@ -51,7 +51,7 @@ El resultado es una arquitectura reproducible, automatizada y preparada para evo
 # 📑 Tabla de Contenidos
 
 - [Resumen Ejecutivo](#-resumen-ejecutivo)
-- #-estado-actual-del-proyecto
+- [Estado Actual del Proyecto](#-estado-actual-del-proyecto)
 - [Objetivos del Proyecto](#-objetivos-del-proyecto)
 - [Arquitectura de la Solución](#️-arquitectura-de-la-solución)
 - [Tecnologías Utilizadas](#️-tecnologías-utilizadas)
@@ -65,13 +65,14 @@ El resultado es una arquitectura reproducible, automatizada y preparada para evo
 - [CI/CD](#-cicd)
 - [Decisiones Técnicas](#️-decisiones-técnicas)
 - [Limitaciones Actuales](#️-limitaciones-actuales)
-- #-resultados-obtenidos
+- [Resultados Obtenidos](#-resultados-obtenidos)
 - [Aprendizajes Obtenidos](#-aprendizajes-obtenidos)
 - [Evolución Futura](#-evolución-futura)
-- #-defensa-del-proyecto
+- [Defensa del Proyecto](#-defensa-del-proyecto)
 - [Autor](#-autor)
 - [Licencia](#-licencia)
 
+---
 # 📊 Resultados Obtenidos
 
 Durante el proyecto se consiguió:
