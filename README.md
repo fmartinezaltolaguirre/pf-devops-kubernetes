@@ -1,9 +1,9 @@
 # 🚀 TechWave DevOps Platform
 
-https://img.shields.io/github/actions/workflow/status/fmartinezaltolaguirre/pf-devops-kubernetes/ci.yml?branch=main](https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes/actions)
-https://img.shields.io/badge/Kubernetes-Ready-blue
-https://img.shields.io/badge/Terraform-IaC-purple
-https://img.shields.io/badge/License-MIT-green
+[![Build Status](https://img.shields.io/github/actions/workflow/status/fmartinezaltolaguirre/pf-devops-kubernetes/ci.yml?branch=main)](https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes/actions)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-blue)
+![Terraform](https://img.shields.io/badge/Terraform-IaC-purple)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
