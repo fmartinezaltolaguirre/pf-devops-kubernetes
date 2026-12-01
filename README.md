@@ -1,3 +1,76 @@
+# 🚀 TechWave DevOps Platform
+
+https://img.shields.io/github/actions/workflow/status/fmartinezaltolaguirre/pf-devops-kubernetes/ci.yml?branch=main](https://github.com/fmartinezaltolaguirre/pf-devops-kubernetes/actions)
+https://img.shields.io/badge/Kubernetes-Ready-blue
+https://img.shields.io/badge/Terraform-IaC-purple
+https://img.shields.io/badge/License-MIT-green
+
+---
+
+# 📋 Resumen Ejecutivo
+
+TechWave DevOps Platform es el Proyecto Final del Máster DevOps y Cloud Computing, desarrollado con el objetivo de demostrar la implantación de una plataforma moderna basada en principios DevOps y tecnologías Cloud Native.
+
+La solución aborda uno de los principales retos de los entornos productivos actuales: desplegar nuevas versiones de una aplicación minimizando el riesgo operativo, garantizando la continuidad del servicio y permitiendo una recuperación inmediata ante fallos.
+
+La plataforma integra:
+
+- Docker para contenerización.
+- Kubernetes para orquestación.
+- GitHub Actions para CI/CD.
+- Terraform para Infraestructura como Código (IaC).
+- GitHub Container Registry (GHCR) como repositorio de imágenes.
+- Estrategia Blue-Green Deployment para despliegues seguros.
+- Prometheus, Grafana, Loki y OpenTelemetry para observabilidad.
+- Buenas prácticas de seguridad y hardening de contenedores.
+
+El resultado es una arquitectura reproducible, automatizada y preparada para evolucionar hacia entornos empresariales de producción.
+
+---
+
+# ✅ Estado Actual del Proyecto
+
+| Componente | Estado |
+|------------|---------|
+| Aplicación Node.js | ✅ Operativo |
+| Docker | ✅ Operativo |
+| Kubernetes | ✅ Operativo |
+| Blue-Green Deployment | ✅ Operativo |
+| Rollback | ✅ Operativo |
+| GitHub Actions | ✅ Operativo |
+| Validación Kubernetes | ✅ Operativo |
+| Escaneo de Seguridad | ✅ Operativo |
+| Prometheus | ✅ Operativo |
+| Grafana | ✅ Disponible |
+| Loki | ✅ Disponible |
+| OpenTelemetry | ✅ Disponible |
+| Terraform AWS | ✅ Disponible |
+
+---
+
+# 📑 Tabla de Contenidos
+
+- [Resumen Ejecutivo](#-resumen-ejecutivo)
+- #-estado-actual-del-proyecto
+- [Objetivos del Proyecto](#-objetivos-del-proyecto)
+- [Arquitectura de la Solución](#️-arquitectura-de-la-solución)
+- [Tecnologías Utilizadas](#️-tecnologías-utilizadas)
+- [Entornos](#-entornos)
+- [Instalación y Puesta en Marcha](#️-instalación-y-puesta-en-marcha)
+- [Kubernetes](#-kubernetes)
+- [Estrategia Blue-Green](#-estrategia-blue-green)
+- [Demostración Blue-Green](#-demostración-blue-green)
+- [Observabilidad](#-observabilidad)
+- [Seguridad](#-seguridad)
+- [CI/CD](#-cicd)
+- [Decisiones Técnicas](#️-decisiones-técnicas)
+- [Limitaciones Actuales](#️-limitaciones-actuales)
+- #-resultados-obtenidos
+- [Aprendizajes Obtenidos](#-aprendizajes-obtenidos)
+- [Evolución Futura](#-evolución-futura)
+- #-defensa-del-proyecto
+- [Autor](#-autor)
+- [Licencia](#-licencia)
 
 # 📊 Resultados Obtenidos
 
