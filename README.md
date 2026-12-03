@@ -416,6 +416,169 @@ terraform apply
 ```
 
 La infraestructura objetivo puede incluir EKS, ECR, IAM, VPC, Security Groups y DNS. La estructura IaC se describe como base evolutiva; no se debe asumir que todos los módulos están completos o listos para producción.
+# 🔧 Troubleshooting
+
+Esta sección recopila los problemas más habituales encontrados durante el despliegue y operación de la plataforma.
+
+---
+
+## Kubernetes no responde
+
+### Síntoma
+
+```bash
+kubectl get nodes
+```
+
+Devuelve:
+
+```text
+The connection to the server was refused
+```
+
+### Diagnóstico
+
+Verificar estado del clúster:
+
+```bash
+kubectl cluster-info
+```
+
+### Solución
+
+Reiniciar Kubernetes en Docker Desktop:
+
+```text
+Docker Desktop
+→ Settings
+→ Kubernetes
+→ Reset Kubernetes Cluster
+```
+
+---
+
+## Pods en estado ImagePullBackOff
+
+### Síntoma
+
+```bash
+kubectl get pods -n techwave
+```
+
+Salida:
+
+```text
+ImagePullBackOff
+```
+
+### Diagnóstico
+
+```bash
+kubectl describe pod <pod-name> -n techwave
+```
+
+### Solución
+
+Verificar acceso a GHCR:
+
+```bash
+docker pull ghcr.io/fmartinezaltolaguirre/techwave-app:latest
+```
+
+Comprobar que la imagen existe y es accesible.
+
+---
+
+## Pods en estado CrashLoopBackOff
+
+### Diagnóstico
+
+```bash
+kubectl logs <pod-name> -n techwave
+```
+
+```bash
+kubectl describe pod <pod-name> -n techwave
+```
+
+### Posibles causas
+
+- Configuración incorrecta.
+- Variables de entorno ausentes.
+- Error de aplicación.
+- Problemas de permisos.
+
+---
+
+## Readiness Probe Fallida
+
+### Diagnóstico
+
+```bash
+kubectl describe pod <pod-name> -n techwave
+```
+
+### Comprobación
+
+```bash
+kubectl exec -it <pod-name> -n techwave -- curl localhost:3000/health
+```
+
+### Solución
+
+Verificar que el endpoint:
+
+```text
+/health
+```
+
+responde correctamente.
+
+---
+
+## El Service no cambia a Green
+
+### Diagnóstico
+
+```bash
+kubectl describe svc techwave-active -n techwave
+```
+
+### Verificación
+
+```bash
+kubectl get endpoints -n techwave
+```
+
+### Solución
+
+Actualizar manualmente el selector:
+
+```bash
+kubectl patch svc techwave-active \
+-n techwave \
+-p '{"spec":{"selector":{"app":"techwave","version":"green"}}}'
+```
+
+---
+
+## Rollback de Emergencia
+
+Volver a la versión estable:
+
+```bash
+kubectl patch svc techwave-active \
+-n techwave \
+-p '{"spec":{"selector":{"app":"techwave","version":"blue"}}}'
+```
+
+Validar:
+
+```bash
+kubectl get endpoints -n techwave
+```
+
+---
 
 ## ✅ Estado del proyecto
 
