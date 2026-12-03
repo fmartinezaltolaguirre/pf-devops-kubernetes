@@ -1,0 +1,8 @@
+namespace: techwave
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/fmartinezaltolaguirre/techwave-app
+  tag: latest
+  pullPolicy: Always

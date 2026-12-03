@@ -1,0 +1,8 @@
+namespace: techwave
+
+image:
+  repository: acrtechwave.azurecr.io/techwave-app
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 2
